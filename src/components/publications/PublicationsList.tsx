@@ -22,11 +22,16 @@ interface PublicationsListProps {
     embedded?: boolean;
 }
 
+function isFirstOrCorresponding(pub: Publication) {
+    return Boolean(pub.authors[0]?.isHighlighted || pub.authors.some(author => author.isHighlighted && author.isCorresponding));
+}
+
 export default function PublicationsList({ config, publications, embedded = false }: PublicationsListProps) {
     const messages = useMessages();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
     const [selectedType, setSelectedType] = useState<string | 'all'>('all');
+    const [selectedRole, setSelectedRole] = useState<'all' | 'first-or-corresponding'>('all');
     const [showFilters, setShowFilters] = useState(false);
     const [expandedBibtexId, setExpandedBibtexId] = useState<string | null>(null);
     const [expandedAbstractId, setExpandedAbstractId] = useState<string | null>(null);
@@ -53,10 +58,11 @@ export default function PublicationsList({ config, publications, embedded = fals
 
             const matchesYear = selectedYear === 'all' || pub.year === selectedYear;
             const matchesType = selectedType === 'all' || pub.type === selectedType;
+            const matchesRole = selectedRole === 'all' || isFirstOrCorresponding(pub);
 
-            return matchesSearch && matchesYear && matchesType;
-        });
-    }, [publications, searchQuery, selectedYear, selectedType]);
+            return matchesSearch && matchesYear && matchesType && matchesRole;
+        }).sort((a, b) => Number(isFirstOrCorresponding(b)) - Number(isFirstOrCorresponding(a)) || b.year - a.year);
+    }, [publications, searchQuery, selectedYear, selectedType, selectedRole]);
 
     return (
         <motion.div
@@ -173,6 +179,26 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 )}
                                             >
                                                 {type.replace('-', ' ')}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{messages.publications.authorRole}</label>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(['all', 'first-or-corresponding'] as const).map(role => (
+                                            <button
+                                                key={role}
+                                                onClick={() => setSelectedRole(role)}
+                                                aria-pressed={selectedRole === role}
+                                                className={cn(
+                                                    "px-3 py-1 text-xs rounded-full transition-colors",
+                                                    selectedRole === role
+                                                        ? "bg-accent text-white"
+                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                                                )}
+                                            >
+                                                {role === 'all' ? messages.common.all : messages.publications.firstOrCorresponding}
                                             </button>
                                         ))}
                                     </div>

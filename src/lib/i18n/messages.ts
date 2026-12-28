@@ -37,6 +37,8 @@ export interface LocaleMessages {
     filters: string;
     year: string;
     type: string;
+    authorRole: string;
+    firstOrCorresponding: string;
     noResults: string;
     abstract: string;
     bibtex: string;
@@ -87,6 +89,8 @@ const en: LocaleMessages = {
     filters: 'Filters',
     year: 'Year',
     type: 'Type',
+    authorRole: 'Author role',
+    firstOrCorresponding: 'First or corresponding author',
     noResults: 'No publications found matching your criteria.',
     abstract: 'Abstract',
     bibtex: 'BibTeX',
@@ -137,6 +141,8 @@ const zh: LocaleMessages = {
     filters: '筛选',
     year: '年份',
     type: '类型',
+    authorRole: '作者身份',
+    firstOrCorresponding: '一作和通讯',
     noResults: '没有找到符合条件的论文。',
     abstract: '摘要',
     bibtex: 'BibTeX',
